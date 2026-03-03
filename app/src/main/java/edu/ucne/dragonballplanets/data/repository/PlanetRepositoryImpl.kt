@@ -1,42 +1,38 @@
 package edu.ucne.dragonballplanets.data.repository
 
-import edu.ucne.dragonballplanets.data.remote.api.DragonBallApi
+import edu.ucne.dragonballplanets.data.remote.remotedatasource.PlanetRemoteDataSource
 import edu.ucne.dragonballplanets.domain.model.Planet
 import edu.ucne.dragonballplanets.domain.repository.PlanetRepository
 import edu.ucne.dragonballplanets.util.Resource
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class PlanetRepositoryImpl @Inject constructor(
-    private val api: DragonBallApi
+    private val remoteDataSource: PlanetRemoteDataSource
 ) : PlanetRepository {
 
-    override suspend fun getPlanets(
+    override fun getPlanets(
         page: Int,
         limit: Int,
         name: String?
-    ): Resource<List<Planet>> {
-        return try {
-            val data = if (name.isNullOrBlank()) {
-
-                val response = api.getPlanets(page, limit)
-                response.items?.map { it.toDomain() } ?: emptyList()
-            } else {
-
-                val planets = api.searchPlanets(name)
-                planets.map { it.toDomain() }
-            }
-            Resource.Success(data)
-        } catch (e: Exception) {
-            Resource.Error("Error: ${e.message ?: "Conexión fallida"}")
+    ): Flow<Resource<List<Planet>>> = flow {
+        emit(Resource.Loading())
+        val response = remoteDataSource.getPlanets(page, limit, name)
+        response.onSuccess { planets ->
+            emit(Resource.Success(planets.map { it.toDomain() }))
+        }.onFailure {
+            emit(Resource.Error(it.message ?: "Error desconocido"))
         }
     }
 
-    override suspend fun getPlanetDetail(id: Int): Resource<Planet> {
-        return try {
-            val planet = api.getPlanetDetail(id)
-            Resource.Success(planet.toDomain())
-        } catch (e: Exception) {
-            Resource.Error("Error: ${e.message ?: "Planeta no encontrado"}")
+    override fun getPlanetDetail(id: Int): Flow<Resource<Planet>> = flow {
+        emit(Resource.Loading())
+        val response = remoteDataSource.getPlanetDetail(id)
+        response.onSuccess { planet ->
+            emit(Resource.Success(planet.toDomain()))
+        }.onFailure {
+            emit(Resource.Error(it.message ?: "Error desconocido"))
         }
     }
 }
