@@ -1,4 +1,4 @@
-package edu.ucne.dragonballplanets.data.remote.api
+package edu.ucne.dragonballplanets.data.remote
 
 import edu.ucne.dragonballplanets.data.remote.dto.PlanetDto
 import edu.ucne.dragonballplanets.data.remote.dto.PlanetResponseDto
