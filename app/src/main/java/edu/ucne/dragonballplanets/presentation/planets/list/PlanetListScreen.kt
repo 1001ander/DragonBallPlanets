@@ -50,11 +50,9 @@ fun PlanetListBody(
                 .padding(padding)
                 .fillMaxSize()
         ) {
-
-
             OutlinedTextField(
                 value = state.filterName,
-                onValueChange = { onEvent(PlanetListEvent.UpdateNameFilter(it)) },
+                onValueChange = { onEvent(PlanetListEvent.UpdateFilters(it)) },
                 label = { Text("Buscar planeta") },
                 placeholder = { Text("Escribe el nombre...") },
                 modifier = Modifier
@@ -111,7 +109,6 @@ fun PlanetItem(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             AsyncImage(
                 model = planet.image,
                 contentDescription = planet.name,
